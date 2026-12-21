@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Inventory.Data/Inventory.Data.csproj" />
+    <Project Path="src/Inventory.DbMigrator/Inventory.DbMigrator.csproj" />
+    <Project Path="src/Inventory.WinForms/Inventory.WinForms.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Inventory.Data.Tests/Inventory.Data.Tests.csproj" />
+  </Folder>
+</Solution>

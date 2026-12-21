@@ -1,0 +1,31 @@
+name: Laporan bug
+description: Laporkan sesuatu yang tidak berjalan semestinya
+labels: [bug]
+body:
+  - type: input
+    id: versi
+    attributes:
+      label: Versi aplikasi
+      description: Terlihat di judul jendela, contoh "Inventaris v1.2.0 [STAGING]"
+    validations:
+      required: true
+  - type: dropdown
+    id: lingkungan
+    attributes:
+      label: Lingkungan
+      options: [Development, Staging, Production]
+    validations:
+      required: true
+  - type: textarea
+    id: langkah
+    attributes:
+      label: Langkah untuk mereproduksi
+      placeholder: "1. Buka tab Produk\n2. ...\n3. Muncul pesan ..."
+    validations:
+      required: true
+  - type: textarea
+    id: harapan
+    attributes:
+      label: Yang diharapkan vs yang terjadi
+    validations:
+      required: true

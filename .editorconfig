@@ -1,0 +1,45 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{json,yml,yaml,props,csproj,slnx,xml}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.cs]
+# Gaya kode yang dicek oleh `dotnet format` di CI
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_style_var_for_built_in_types = true:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_prefer_braces = true:warning
+dotnet_sort_system_directives_first = true
+dotnet_style_readonly_field = true:warning
+
+# Penamaan: field private diawali underscore
+dotnet_naming_rule.private_fields_underscore.symbols = private_fields
+dotnet_naming_rule.private_fields_underscore.style = underscore_camel
+dotnet_naming_rule.private_fields_underscore.severity = warning
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private
+dotnet_naming_style.underscore_camel.required_prefix = _
+dotnet_naming_style.underscore_camel.capitalization = camel_case
+
+# Analyzer yang terlalu ketat untuk proyek belajar
+dotnet_diagnostic.CA1515.severity = none   # boleh public type di app
+dotnet_diagnostic.CA1707.severity = none   # boleh underscore di nama test
+dotnet_diagnostic.CA2007.severity = none   # ConfigureAwait tidak perlu di app desktop
+dotnet_diagnostic.CA1303.severity = none   # teks UI boleh literal (tanpa resource)
+dotnet_diagnostic.CA1848.severity = none
+dotnet_diagnostic.IDE0005.severity = warning  # using yang tidak dipakai
+
+# Kode buatan designer WinForms jangan dicek gaya
+[*.Designer.cs]
+generated_code = true

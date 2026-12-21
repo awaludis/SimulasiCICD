@@ -1,0 +1,20 @@
+name: Permintaan fitur
+description: Usulkan fitur atau perubahan
+labels: [enhancement]
+body:
+  - type: textarea
+    id: kebutuhan
+    attributes:
+      label: Kebutuhan bisnis
+      description: Masalah apa yang ingin diselesaikan? Siapa penggunanya?
+    validations:
+      required: true
+  - type: textarea
+    id: usulan
+    attributes:
+      label: Usulan solusi
+  - type: textarea
+    id: kriteria
+    attributes:
+      label: Kriteria penerimaan
+      placeholder: "- [ ] Pengguna dapat ...\n- [ ] Data tersimpan ..."

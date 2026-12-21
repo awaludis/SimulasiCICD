@@ -1,0 +1,26 @@
+# Dependabot membuka PR otomatis saat ada versi baru paket NuGet / GitHub Actions.
+# PR tersebut melewati CI yang sama seperti PR developer.
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      test:
+        patterns: ['xunit*', 'Microsoft.Testing.*', 'Testcontainers*']
+      microsoft-extensions:
+        patterns: ['Microsoft.Extensions.*']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: ci
