@@ -1,0 +1,14 @@
+# CODEOWNERS: siapa yang OTOMATIS diminta review saat file tertentu berubah.
+# Aktifkan "Require review from Code Owners" di branch protection agar wajib.
+# Ganti/tambahkan username atau team (@org/nama-team) sesuai anggota tim Anda.
+# Baris paling bawah yang cocok yang berlaku.
+
+*                       @awaludis
+
+# Perubahan skema database berisiko tinggi: perlu review DBA / lead
+/db/migrations/         @awaludis
+
+# Pipeline CI/CD & aturan build: perlu review DevOps / lead
+/.github/               @awaludis
+/Directory.Build.props  @awaludis
+/Directory.Packages.props @awaludis

@@ -1,0 +1,116 @@
+# ============================================================================
+# CI (Continuous Integration)
+# Berjalan di setiap Pull Request ke main, dan dipanggil ulang oleh CD.
+# Semua job di sini harus HIJAU sebelum PR boleh di-merge (atur di branch protection).
+# ============================================================================
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_call:        # dipakai ulang oleh cd.yml
+  workflow_dispatch:    # bisa dijalankan manual dari tab Actions
+
+permissions:
+  contents: read
+
+# PR yang di-push berkali-kali: batalkan run lama, cukup jalankan yang terbaru.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  TESTINGPLATFORM_TELEMETRY_OPTOUT: true
+
+jobs:
+  # --------------------------------------------------------------------------
+  migrasi:
+    name: Aturan migrasi DB
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Cek file migrasi (tidak boleh mengubah yang lama, nomor unik)
+        run: scripts/cek-migrasi.sh "origin/${{ github.base_ref }}"
+
+  # --------------------------------------------------------------------------
+  data-dan-db:
+    name: Build, format & test (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0          # MinVer butuh riwayat git & tag untuk menentukan versi
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Cek format kode
+        run: dotnet format --verify-no-changes --no-restore
+
+      - name: Build (warning = error)
+        run: dotnet build --no-restore -c Release
+
+      - name: Test (unit + integrasi dengan Postgres di Docker) + coverage
+        run: >
+          dotnet test --no-build -c Release
+          --coverage --coverage-output-format cobertura --coverage-output coverage.cobertura.xml
+          --report-xunit-trx
+
+      - name: Batas minimal coverage
+        run: |
+          file=$(find tests -name coverage.cobertura.xml | head -1)
+          python3 scripts/cek-coverage.py "$file" Inventory.Data 80 | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Scan paket NuGet yang punya celah keamanan
+        run: |
+          dotnet list package --vulnerable --include-transitive 2>&1 | tee vuln.txt
+          if grep -q "has the following vulnerable packages" vuln.txt; then
+            echo "::error::Ditemukan paket NuGet dengan celah keamanan. Update versinya di Directory.Packages.props."
+            exit 1
+          fi
+
+      - name: Simpan hasil test
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: hasil-test
+          path: |
+            tests/**/TestResults/*.trx
+            tests/**/TestResults/coverage.cobertura.xml
+          retention-days: 14
+
+  # --------------------------------------------------------------------------
+  winforms:
+    name: Build WinForms (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Publish aplikasi (self-contained, win-x64)
+        run: >
+          dotnet publish src/Inventory.WinForms -c Release -r win-x64 --self-contained
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -o publish/winforms
+
+      - name: Upload build untuk dicoba reviewer
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: inventaris-pr-${{ github.event.pull_request.number }}
+          path: publish/winforms
+          retention-days: 7

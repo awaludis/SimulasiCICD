@@ -1,0 +1,23 @@
+# Build output
+bin/
+obj/
+artifacts/
+publish/
+TestResults/
+coverage/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Konfigurasi lokal yang berisi rahasia (JANGAN di-commit)
+appsettings.Local.json
+*.env
+.env
+
+# OS
+.DS_Store
+Thumbs.db
